@@ -6,13 +6,13 @@ import (
 
 	"github.com/xlzd/gotp"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/monster/monster-panel/internal/database"
+	"github.com/monster/monster-panel/internal/database/model"
 )
 
 func setupSettingTestDB(t *testing.T) {
 	t.Helper()
-	if err := database.InitDB(filepath.Join(t.TempDir(), "x-ui.db")); err != nil {
+	if err := database.InitDB(filepath.Join(t.TempDir(), "monster-panel.db")); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {

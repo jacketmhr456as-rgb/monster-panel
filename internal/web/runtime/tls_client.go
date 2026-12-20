@@ -12,10 +12,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/netproxy"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/netsafe"
+	"github.com/monster/monster-panel/internal/database/model"
+	"github.com/monster/monster-panel/internal/util/common"
+	"github.com/monster/monster-panel/internal/util/netproxy"
+	"github.com/monster/monster-panel/internal/util/netsafe"
 )
 
 // MasterClientCertProvider supplies the master client certificate this panel

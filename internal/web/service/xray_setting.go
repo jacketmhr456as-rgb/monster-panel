@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/monster/monster-panel/internal/util/common"
+	"github.com/monster/monster-panel/internal/xray"
 )
 
 // XraySettingService provides business logic for Xray configuration management.

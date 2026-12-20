@@ -18,16 +18,16 @@ import (
 	"github.com/xlzd/gotp"
 	"gorm.io/gorm"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/config"
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/netproxy"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/random"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/reflect_util"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/monster/monster-panel/internal/config"
+	"github.com/monster/monster-panel/internal/database"
+	"github.com/monster/monster-panel/internal/database/model"
+	"github.com/monster/monster-panel/internal/logger"
+	"github.com/monster/monster-panel/internal/util/common"
+	"github.com/monster/monster-panel/internal/util/netproxy"
+	"github.com/monster/monster-panel/internal/util/random"
+	"github.com/monster/monster-panel/internal/util/reflect_util"
+	"github.com/monster/monster-panel/internal/web/entity"
+	"github.com/monster/monster-panel/internal/xray"
 )
 
 //go:embed config.json
@@ -41,10 +41,18 @@ const (
 	maxRegexLength                = 2048
 )
 
+// envOr returns the environment value or a fallback (used for the panel's public domain)
+func envOr(key, fallback string) string {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		return v
+	}
+	return fallback
+}
+
 var defaultValueMap = map[string]string{
 	"xrayTemplateConfig": xrayTemplateConfig,
 	"webListen":          "",
-	"webDomain":          "",
+	"webDomain":          envOr("MONSTER_WEB_DOMAIN", ""),
 	"webPort":            "2053",
 	"webCertFile":        "",
 	"webKeyFile":         "",
@@ -61,7 +69,7 @@ var defaultValueMap = map[string]string{
 	"nodeMtlsClientKeyPem":        "",
 	"nodeMtlsClientCertSha256":    "",
 	"nodeMtlsClientCAPem":         "",
-	"webBasePath":                 normalizeBasePath(getEnv("XUI_INIT_WEB_BASE_PATH", "/")),
+	"webBasePath":                 normalizeBasePath(getEnv("MONSTER_INIT_WEB_BASE_PATH", "/")),
 	"sessionMaxAge":               "360",
 	"trustedProxyCIDRs":           DefaultTrustedProxyCIDRs,
 	"ipLimitAllowlist":            "",

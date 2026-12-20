@@ -10,14 +10,31 @@ RAW_WS_PATH="${WS_SECRET_PATH:-api/v2/stream}"
 export PANEL_SECRET_PATH=$(echo "$RAW_PANEL_PATH" | sed 's|^/*||;s|/*$||')
 export WS_SECRET_PATH=$(echo "$RAW_WS_PATH" | sed 's|^/*||;s|/*$||')
 
-# Configure 3x-ui base path to match the reverse proxy route
-export XUI_INIT_WEB_BASE_PATH="/${PANEL_SECRET_PATH}/"
-export XUI_IN_DOCKER="true"
-export XUI_MAIN_FOLDER="/app"
-export XUI_ENABLE_FAIL2BAN="false"
+# Configure monster-panel base path to match the reverse proxy route
+export MONSTER_INIT_WEB_BASE_PATH="/${PANEL_SECRET_PATH}/"
 
-# Prepare system and runtime directories for Nginx and 3x-ui
-mkdir -p /etc/x-ui /app/bin /var/log/nginx /var/lib/nginx/tmp /run/nginx /tmp/nginx
+# the platform gives the public domain; use it so the panel's domain check accepts requests
+export WEB_DOMAIN="${PANEL_DOMAIN:-${RAILWAY_PUBLIC_DOMAIN:-}}"
+export MONSTER_WEB_DOMAIN="$WEB_DOMAIN"
+if [ -n "$WEB_DOMAIN" ]; then
+  echo "panel domain: $WEB_DOMAIN"
+fi
+export MONSTER_IN_DOCKER="true"
+export MONSTER_MAIN_FOLDER="/app"
+export MONSTER_ENABLE_FAIL2BAN="false"
+# admin login: set MONSTER_ADMIN_USER / MONSTER_ADMIN_PASS in the Variables tab so the
+# default admin/admin is never the real login. The panel enforces them on every start.
+ADMIN_USER="${MONSTER_ADMIN_USER:-}"
+ADMIN_PASS="${MONSTER_ADMIN_PASS:-}"
+
+# Prepare system and runtime directories for Nginx and monster-panel
+mkdir -p /etc/monster-panel /app/bin /var/log/nginx /var/lib/nginx/tmp /run/nginx /tmp/nginx
+
+# seed the admin login on first boot (never printed); later starts leave it alone
+if [ -n "$ADMIN_USER" ] && [ -n "$ADMIN_PASS" ]; then
+  printf 'username: %s\npassword: %s\n' "$ADMIN_USER" "$ADMIN_PASS" > /etc/monster-panel/admin.txt
+  chmod 600 /etc/monster-panel/admin.txt
+fi
 mkdir -p /tmp/nginx/client_body /tmp/nginx/proxy /tmp/nginx/fastcgi /tmp/nginx/uwsgi /tmp/nginx/scgi
 
 # Render Nginx configuration
@@ -31,5 +48,5 @@ echo "Starting Camouflage Nginx gateway on port ${PORT}..."
 nginx
 
 # Start core application
-echo "Starting 3x-ui core service..."
-exec /app/x-ui
+echo "Starting monster-panel core service..."
+exec /app/monster-panel

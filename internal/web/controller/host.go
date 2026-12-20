@@ -3,9 +3,9 @@ package controller
 import (
 	"strconv"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/monster/monster-panel/internal/web/entity"
+	"github.com/monster/monster-panel/internal/web/middleware"
+	"github.com/monster/monster-panel/internal/web/service"
 
 	"github.com/gin-gonic/gin"
 )

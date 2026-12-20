@@ -27,7 +27,7 @@ COPY --from=frontend /src/internal/web/dist ./internal/web/dist
 
 ENV CGO_ENABLED=1
 ENV CGO_CFLAGS="-D_LARGEFILE64_SOURCE"
-RUN go build -ldflags "-w -s" -o build/x-ui main.go
+RUN go build -ldflags "-w -s" -o build/monster-panel main.go
 RUN chmod +x ./DockerInit.sh && ./DockerInit.sh "$TARGETARCH"
 
 # ========================================================
@@ -53,10 +53,17 @@ COPY nginx.conf.template /app/nginx.conf.template
 COPY entrypoint.sh /app/entrypoint.sh
 COPY decoy/ /app/decoy/
 
-RUN chmod +x /app/entrypoint.sh /app/x-ui
+RUN chmod +x /app/entrypoint.sh /app/monster-panel
 
-ENV XUI_IN_DOCKER="true"
-ENV XUI_MAIN_FOLDER="/app"
-ENV XUI_ENABLE_FAIL2BAN="false"
+ENV MONSTER_IN_DOCKER="true"
+ENV MONSTER_MAIN_FOLDER="/app"
+ENV MONSTER_ENABLE_FAIL2BAN="false"
+
+# admin login: override MONSTER_ADMIN_USER / MONSTER_ADMIN_PASS in the Variables tab
+# (entrypoint.sh seeds the panel with them on first boot, so admin/admin is not the real login)
+ENV MONSTER_ADMIN_USER="admin"
+ENV MONSTER_ADMIN_PASS="admin"
+
+EXPOSE 8080
 
 ENTRYPOINT [ "/app/entrypoint.sh" ]

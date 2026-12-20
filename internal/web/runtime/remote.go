@@ -17,13 +17,13 @@ import (
 	"sync"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/crypto/nodetoken"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/netsafe"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/wirecodec"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/entity"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/monster/monster-panel/internal/crypto/nodetoken"
+	"github.com/monster/monster-panel/internal/database/model"
+	"github.com/monster/monster-panel/internal/logger"
+	"github.com/monster/monster-panel/internal/util/netsafe"
+	"github.com/monster/monster-panel/internal/util/wirecodec"
+	"github.com/monster/monster-panel/internal/web/entity"
+	"github.com/monster/monster-panel/internal/xray"
 )
 
 const remoteHTTPTimeout = 10 * time.Second

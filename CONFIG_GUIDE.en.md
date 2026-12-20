@@ -1,6 +1,6 @@
 # ⚡ Client Configuration & Inbound Setup Guide
 
-This beginner-friendly guide walks you step-by-step through logging into your **3x-ui** panel on Railway, creating your first **VLESS** inbound configuration, and connecting using VPN client applications (v2rayN, V2Box, Sing-box, Streisand, Nekobox, Shadowrocket).
+This beginner-friendly guide walks you step-by-step through logging into your **monster-panel** panel on Railway, creating your first **VLESS** inbound configuration, and connecting using VPN client applications (v2rayN, V2Box, Sing-box, Streisand, Nekobox, Shadowrocket).
 
 [🇮🇷 نسخه فارسی (Persian Version)](CONFIG_GUIDE.md) | [🏠 Back to Main README](README.en.md)
 
@@ -9,7 +9,7 @@ This beginner-friendly guide walks you step-by-step through logging into your **
 ## 🎯 Quick Roadmap (3 Simple Steps)
 
 1. **Step 1:** Access the admin panel & change default password
-2. **Step 2:** Create an Inbound in 3x-ui with the correct settings
+2. **Step 2:** Create an Inbound in monster-panel with the correct settings
 3. **Step 3:** Format and import the final connection link into your client app
 
 ---
@@ -24,8 +24,8 @@ This beginner-friendly guide walks you step-by-step through logging into your **
    > `https://personal-cloud-app-production-xxxx.up.railway.app/admin-hub/`
 
 2. Default initial login credentials:
-   - **Username:** `admin`
-   - **Password:** `admin`
+   - **Username:** your `MONSTER_ADMIN_USER` from the Variables tab (default `admin`)
+   - **Password:** your `MONSTER_ADMIN_PASS` from the Variables tab (default `admin`)
 
 3. **Secure Your Account (Required):**  
    Immediately after logging in, navigate to **Panel Settings** in the sidebar, change both the username and password to secure credentials, and save.
@@ -56,7 +56,7 @@ This beginner-friendly guide walks you step-by-step through logging into your **
 ### 🔹 Step 3: Format and Import Your Connection Link
 
 > 💡 **Why adapt the link?**  
-> 3x-ui exports links with internal port `10001` and `security=none`. Because connections through Railway are edge-proxied, you must connect over **Port 443 with TLS enabled**.
+> monster-panel exports links with internal port `10001` and `security=none`. Because connections through Railway are edge-proxied, you must connect over **Port 443 with TLS enabled**.
 
 #### 🚀 Method 1: Fast Link Template (Recommended)
 

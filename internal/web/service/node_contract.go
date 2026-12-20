@@ -3,8 +3,8 @@ package service
 import (
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/common"
+	"github.com/monster/monster-panel/internal/database/model"
+	"github.com/monster/monster-panel/internal/util/common"
 )
 
 // NodeView is the browser/API read contract for nodes. Credentials are

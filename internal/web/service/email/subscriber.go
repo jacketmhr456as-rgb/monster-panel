@@ -7,10 +7,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/eventbus"
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/locale"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
+	"github.com/monster/monster-panel/internal/eventbus"
+	"github.com/monster/monster-panel/internal/logger"
+	"github.com/monster/monster-panel/internal/web/locale"
+	"github.com/monster/monster-panel/internal/web/service"
 )
 
 // Subscriber handles event bus messages and sends email notifications.

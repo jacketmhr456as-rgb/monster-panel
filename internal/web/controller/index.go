@@ -5,12 +5,12 @@ import (
 	"text/template"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/middleware"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service/panel"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/service/tgbot"
-	"github.com/mhsanaei/3x-ui/v3/internal/web/session"
+	"github.com/monster/monster-panel/internal/logger"
+	"github.com/monster/monster-panel/internal/web/middleware"
+	"github.com/monster/monster-panel/internal/web/service"
+	"github.com/monster/monster-panel/internal/web/service/panel"
+	"github.com/monster/monster-panel/internal/web/service/tgbot"
+	"github.com/monster/monster-panel/internal/web/session"
 
 	"github.com/gin-gonic/gin"
 )

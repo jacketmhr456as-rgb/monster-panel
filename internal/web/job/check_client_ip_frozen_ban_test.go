@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
+	"github.com/monster/monster-panel/internal/database"
 )
 
 func banLineCount(t *testing.T, email string) int {

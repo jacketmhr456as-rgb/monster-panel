@@ -6,9 +6,9 @@ import (
 
 	"gorm.io/gorm"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/config"
-	"github.com/mhsanaei/3x-ui/v3/internal/database"
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
+	"github.com/monster/monster-panel/internal/config"
+	"github.com/monster/monster-panel/internal/database"
+	"github.com/monster/monster-panel/internal/database/model"
 )
 
 var errInjectedTokenCreate = errors.New("injected token create failure")
@@ -34,7 +34,7 @@ func TestApiTokenCreatedAtSeconds(t *testing.T) {
 }
 
 func TestRecreateByNamePreservesTokenWhenReplacementFails(t *testing.T) {
-	t.Setenv("XUI_DB_FOLDER", t.TempDir())
+	t.Setenv("MONSTER_DB_FOLDER", t.TempDir())
 	if err := database.InitDB(config.GetDBPath()); err != nil {
 		t.Fatalf("init db: %v", err)
 	}
@@ -69,7 +69,7 @@ func TestRecreateByNamePreservesTokenWhenReplacementFails(t *testing.T) {
 }
 
 func TestRecreateByNameKeepsOneToken(t *testing.T) {
-	t.Setenv("XUI_DB_FOLDER", t.TempDir())
+	t.Setenv("MONSTER_DB_FOLDER", t.TempDir())
 	if err := database.InitDB(config.GetDBPath()); err != nil {
 		t.Fatalf("init db: %v", err)
 	}

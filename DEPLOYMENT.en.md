@@ -1,6 +1,6 @@
 # 🚀 Step-by-Step Railway Deployment Guide
 
-This guide is designed for **beginners and everyday users** to deploy the **3x-ui proxy management dashboard** with a camouflaged decoy frontend on **Railway** from start to finish in just a few minutes.
+This guide is designed for **beginners and everyday users** to deploy the **monster-panel proxy management dashboard** with a camouflaged decoy frontend on **Railway** from start to finish in just a few minutes.
 
 [🇮🇷 نسخه فارسی (Persian Version)](DEPLOYMENT.md) | [🏠 Back to Main README](README.en.md)
 
@@ -21,7 +21,7 @@ This guide is designed for **beginners and everyday users** to deploy the **3x-u
 
 1. Log in to your [GitHub.com](https://github.com) account.
 2. Click the **Fork** button (top right) to create a copy under your account.
-3. 💡 **Pro-Tip (Stealth & Anti-Detection):** Under **Repository name**, change the repository name to a random or generic name (e.g. `my-cloud-portfolio`, `docs-template`, `notes-app`, etc.) instead of keeping default keywords like `vpn`, `3x-ui`, or `panel` so automated scanners and monitors cannot identify it.
+3. 💡 **Pro-Tip (Stealth & Anti-Detection):** Under **Repository name**, change the repository name to a random or generic name (e.g. `my-cloud-portfolio`, `docs-template`, `notes-app`, etc.) instead of keeping default keywords like `vpn`, `monster-panel`, or `panel` so automated scanners and monitors cannot identify it.
 4. Click **Create fork**.
 
 ---
@@ -46,8 +46,11 @@ To protect your panel and disguise your connection paths, set up 3 environment v
 
 | Variable Name | Recommended Value | Plain English Purpose |
 | :--- | :--- | :--- |
-| `PANEL_SECRET_PATH` | `admin-hub` | Obfuscated web path to access your 3x-ui admin panel (e.g. `my-panel`) |
+| `PANEL_SECRET_PATH` | `admin-hub` | Obfuscated web path to access your monster-panel admin panel (e.g. `my-panel`) |
 | `WS_SECRET_PATH` | `api/v2/stream` | Secret WebSocket stream path for encrypted proxy traffic |
+| `PANEL_DOMAIN` | auto | public domain of the service (Railway sets `RAILWAY_PUBLIC_DOMAIN` by itself) |
+| `MONSTER_ADMIN_USER` | `admin` | your panel login (set this and the password so `admin/admin` is not the real login) |
+| `MONSTER_ADMIN_PASS` | `admin` | your panel password (strong, 12+ chars) |
 | `TZ` | `Asia/Tehran` | Timezone for accurate logs and traffic reset dates |
 
 ---
@@ -60,7 +63,7 @@ To protect your panel and disguise your connection paths, set up 3 environment v
 1. In the same service view, go to the **Volumes** tab (or click `+ New` -> `Volume`).
 2. Set the **Mount Path** precisely to:
    ```text
-   /etc/x-ui
+   /etc/monster-panel
    ```
 3. Click **Add** or Save.
 
@@ -96,7 +99,7 @@ To protect your panel and disguise your connection paths, set up 3 environment v
             │ Public: /               │ Admin Panel: /admin-hub/                │ Tunnel: /api/v2/stream
             ▼                         ▼                                         ▼
  ┌──────────────────────┐  ┌──────────────────────┐                ┌───────────────────────┐
- │ Cloud Decoy Landing  │  │  3x-ui Admin Panel   │                │ Xray VLESS Core Engine│
+ │ Cloud Decoy Landing  │  │  monster-panel Admin Panel   │                │ Xray VLESS Core Engine│
  │ (High-tech Disguise) │  │  (Internal Port 2053)│                │ (Internal Port 10001) │
  └──────────────────────┘  └──────────────────────┘                └───────────────────────┘
 ```
@@ -106,6 +109,6 @@ To protect your panel and disguise your connection paths, set up 3 environment v
 ## ➡️ Next Step: Accessing the Panel & Generating Configs
 
 Congratulations! Your server is up and running.  
-To log into your 3x-ui dashboard, secure your credentials, build your Inbound, and connect your phone/PC apps, proceed to the detailed guide below:
+To log into your monster-panel dashboard, secure your credentials, build your Inbound, and connect your phone/PC apps, proceed to the detailed guide below:
 
 👉 **[⚡ Client Configuration & Inbound Setup Guide (CONFIG_GUIDE.en.md)](CONFIG_GUIDE.en.md)**

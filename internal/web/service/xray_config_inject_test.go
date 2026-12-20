@@ -5,10 +5,10 @@ import (
 	"os"
 	"testing"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	xuilogger "github.com/mhsanaei/3x-ui/v3/internal/logger"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
-	"github.com/mhsanaei/3x-ui/v3/internal/xray"
+	"github.com/monster/monster-panel/internal/database/model"
+	xuilogger "github.com/monster/monster-panel/internal/logger"
+	"github.com/monster/monster-panel/internal/util/json_util"
+	"github.com/monster/monster-panel/internal/xray"
 
 	"github.com/op/go-logging"
 )

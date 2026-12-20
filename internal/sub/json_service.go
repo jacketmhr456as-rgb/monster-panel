@@ -7,10 +7,10 @@ import (
 	"maps"
 	"strings"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/database/model"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/json_util"
-	"github.com/mhsanaei/3x-ui/v3/internal/util/random"
-	wgutil "github.com/mhsanaei/3x-ui/v3/internal/util/wireguard"
+	"github.com/monster/monster-panel/internal/database/model"
+	"github.com/monster/monster-panel/internal/util/json_util"
+	"github.com/monster/monster-panel/internal/util/random"
+	wgutil "github.com/monster/monster-panel/internal/util/wireguard"
 )
 
 //go:embed default.json

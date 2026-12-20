@@ -11,7 +11,7 @@ import (
 
 	"github.com/op/go-logging"
 
-	"github.com/mhsanaei/3x-ui/v3/internal/logger"
+	"github.com/monster/monster-panel/internal/logger"
 )
 
 func TestMain(m *testing.M) {
@@ -166,13 +166,13 @@ func TestMonitorSuccessResetsFailures(t *testing.T) {
 }
 
 func TestConfigFromEnvParsesValues(t *testing.T) {
-	t.Setenv("XUI_TUNNEL_HEALTH_MONITOR", "true")
-	t.Setenv("XUI_TUNNEL_HEALTH_URL", "https://example.com/health")
-	t.Setenv("XUI_TUNNEL_HEALTH_PROXY", "socks5://127.0.0.1:1080")
-	t.Setenv("XUI_TUNNEL_HEALTH_INTERVAL", "15s")
-	t.Setenv("XUI_TUNNEL_HEALTH_TIMEOUT", "3s")
-	t.Setenv("XUI_TUNNEL_HEALTH_FAILURES", "4")
-	t.Setenv("XUI_TUNNEL_HEALTH_COOLDOWN", "2m")
+	t.Setenv("MONSTER_TUNNEL_HEALTH_MONITOR", "true")
+	t.Setenv("MONSTER_TUNNEL_HEALTH_URL", "https://example.com/health")
+	t.Setenv("MONSTER_TUNNEL_HEALTH_PROXY", "socks5://127.0.0.1:1080")
+	t.Setenv("MONSTER_TUNNEL_HEALTH_INTERVAL", "15s")
+	t.Setenv("MONSTER_TUNNEL_HEALTH_TIMEOUT", "3s")
+	t.Setenv("MONSTER_TUNNEL_HEALTH_FAILURES", "4")
+	t.Setenv("MONSTER_TUNNEL_HEALTH_COOLDOWN", "2m")
 
 	cfg := ConfigFromEnv()
 
