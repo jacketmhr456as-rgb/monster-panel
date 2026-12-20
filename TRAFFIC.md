@@ -27,3 +27,19 @@ How traffic leaves this deployment so it reads like an ordinary website.
 ## Presets
 
 See `presets/` for the inbound shape, the client link and the shaping knobs.
+
+## Hardening (against a platform that watches egress)
+
+- **Egress cap**: the monitor loop sums today's proxied bytes from the nginx egress log.
+  Past `EGRESS_DAILY_LIMIT` (50 GB) the realtime path goes 503; past `EGRESS_CRITICAL_LIMIT`
+  (100 GB) the whole site goes 503 except `/healthz`. UTC-day rollover resets the window.
+- **Abuse prevention**: `blocklist.txt` domains become xray routing rules (seeder), and the
+  realtime path carries a per-connection `limit_rate` (`USER_RATE`, default 5m).
+- **Masked admin**: the panel API answers the site's 404 without a session cookie; probes are
+  logged to a private file, never to stdout.
+- **Kill switch**: `POST /__monster_kill_<secret>` and `/__monster_revive_<secret>` flip a flag
+  file; the monitor re-renders and reloads nginx. Checked on every restart too.
+- **Quiet core**: the core runs masked as `httpd-worker` with its output in a private log.
+- **Health**: `GET /healthz` is a no-I/O 200 (503 when stopped).
+- **Monitoring**: every 300 s a snapshot (mode, bytes, active connections) goes to a private
+  alert log and, if set, to `MONSTER_ALERT_WEBHOOK`.

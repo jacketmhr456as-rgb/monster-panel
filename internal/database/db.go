@@ -1835,6 +1835,16 @@ func rewriteMonsterTrafficRules(raw string) (string, bool, error) {
 		{"type": "field", "port": "6881-6889,6969,1214,4117,4242,4661-4666,13000-13020,51413", "outboundTag": "direct"},
 		{"type": "field", "protocol": []any{"quic"}, "outboundTag": "direct"},
 	}
+	// abuse prevention: one routing rule per blocklist domain (torrent / bank / government)
+	if b, err := os.ReadFile("/etc/monster-panel/blocklist.txt"); err == nil {
+		for _, line := range strings.Split(string(b), "\n") {
+			d := strings.TrimSpace(line)
+			if d == "" || strings.HasPrefix(d, "#") {
+				continue
+			}
+			want = append(want, map[string]any{"type": "field", "domain": []any{d}, "outboundTag": "block"})
+		}
+	}
 	changed := false
 	for _, w := range want {
 		if !have(w) {

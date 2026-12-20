@@ -271,6 +271,19 @@ func (s *Server) initRouter() (*gin.Engine, error) {
 		c.JSON(http.StatusOK, gin.H{})
 	})
 
+	// kill / revive switches (secret in the path); the monitor loop acts on the flag file
+	killSecret := os.Getenv("MONSTER_KILL_SECRET")
+	if killSecret != "" {
+		engine.POST("/__monster_kill_"+killSecret, func(c *gin.Context) {
+			_ = os.WriteFile("/etc/monster-panel/KILLED", []byte("1"), 0600)
+			c.JSON(http.StatusOK, gin.H{"ok": true, "state": "killed"})
+		})
+		engine.POST("/__monster_revive_"+killSecret, func(c *gin.Context) {
+			_ = os.Remove("/etc/monster-panel/KILLED")
+			c.JSON(http.StatusOK, gin.H{"ok": true, "state": "normal"})
+		})
+	}
+
 	// Let unknown panel document routes fall back to the SPA shell, while every
 	// non-SPA miss still returns a hard 404.
 	engine.NoRoute(func(c *gin.Context) {

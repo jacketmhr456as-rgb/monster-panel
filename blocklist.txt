@@ -1,0 +1,8 @@
+# one domain keyword per line; matched by the xray routing seeder
+# torrent trackers
+tracker
+torrent
+# banks (keep heavy finance streaming out of the egress profile)
+bank
+# government / heavy media
+gov

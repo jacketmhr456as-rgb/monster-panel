@@ -32,6 +32,17 @@ fi
 export MONSTER_IN_DOCKER="true"
 export MONSTER_MAIN_FOLDER="/app"
 export MONSTER_ENABLE_FAIL2BAN="false"
+
+# traffic-shaping knobs (all optional, sane defaults)
+export MODE="${MODE:-normal}"                       # normal | daily | critical | killed
+export USER_RATE="${USER_RATE:-5m}"                 # per-connection rate on the realtime path
+export EGRESS_DAILY_LIMIT="${EGRESS_DAILY_LIMIT:-53687091200}"    # 50 GB
+export EGRESS_CRITICAL_LIMIT="${EGRESS_CRITICAL_LIMIT:-107374182400}" # 100 GB
+export MONSTER_LOG_LEVEL="${MONSTER_LOG_LEVEL:-warning}"          # keep the core quiet
+
+# private logs (never on stdout/stderr): egress accounting, admin probes, core, alerts
+mkdir -p /var/log/monster /etc/monster-panel/private_logs
+: > /var/log/monster/egress.log 2>/dev/null || true
 # admin login: set MONSTER_ADMIN_USER / MONSTER_ADMIN_PASS in the Variables tab so the
 # default admin/admin is never the real login. The panel enforces them on every start.
 ADMIN_USER="${MONSTER_ADMIN_USER:-}"
@@ -48,7 +59,11 @@ fi
 mkdir -p /tmp/nginx/client_body /tmp/nginx/proxy /tmp/nginx/fastcgi /tmp/nginx/uwsgi /tmp/nginx/scgi
 
 # Render Nginx configuration
-envsubst '${PORT} ${PANEL_SECRET_PATH} ${WS_SECRET_PATH}' < /app/nginx.conf.template > /etc/nginx/nginx.conf
+render_nginx() {
+  envsubst '${PORT} ${PANEL_SECRET_PATH} ${WS_SECRET_PATH} ${MODE} ${USER_RATE}' \
+    < /app/nginx.conf.template > /etc/nginx/nginx.conf
+}
+render_nginx
 
 # Validate and start Nginx reverse proxy
 echo "Validating Nginx configuration for port ${PORT}..."
@@ -57,6 +72,55 @@ nginx -t
 echo "Starting Camouflage Nginx gateway on port ${PORT}..."
 nginx
 
-# Start core application
+# ---------------------------------------------------------------- monitor loop
+# every 60 s: account today's egress, apply the egress caps, honour the kill switch,
+# rotate the private logs; every 300 s: push stats to the alert webhook (if set).
+(
+  DAY="$(date -u +%Y-%m-%d)"
+  LAST_STATS=0
+  while true; do
+    # kill switch: the core writes this file from POST /__monster_kill_<secret>
+    if [ -f /etc/monster-panel/KILLED ] && [ "$MODE" != "killed" ]; then
+      MODE="killed"; render_nginx; nginx -s reload; echo "$(date -u +%FT%TZ) killed" >> /etc/monster-panel/private_logs/alerts.log
+    fi
+    if [ ! -f /etc/monster-panel/KILLED ] && [ "$MODE" = "killed" ]; then
+      MODE="normal"; render_nginx; nginx -s reload
+    fi
+    # daily egress accounting from the nginx egress log
+    TODAY_BYTES=$(awk -v d="$DAY" 'index($1,d){s+=$2} END{print s+0}' /var/log/monster/egress.log 2>/dev/null || echo 0)
+    NEW="$MODE"
+    if [ "$TODAY_BYTES" -ge "$EGRESS_CRITICAL_LIMIT" ]; then NEW="critical"
+    elif [ "$TODAY_BYTES" -ge "$EGRESS_DAILY_LIMIT" ]; then NEW="daily"
+    elif [ "$MODE" != "daily" ] && [ "$MODE" != "critical" ]; then NEW="normal"; fi
+    if [ "$NEW" != "$MODE" ]; then
+      MODE="$NEW"; render_nginx; nginx -s reload
+      echo "$(date -u +%FT%TZ) mode=$NEW bytes=$TODAY_BYTES" >> /etc/monster-panel/private_logs/egress.log
+    fi
+    # UTC day rollover: reset the accounting window
+    NOWDAY="$(date -u +%Y-%m-%d)"
+    if [ "$NOWDAY" != "$DAY" ]; then DAY="$NOWDAY"; : > /var/log/monster/egress.log; fi
+    # log rotation for the private logs
+    for f in /var/log/monster/egress.log /var/log/monster/admin_probe.log /var/log/monster/core.log; do
+      [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 10485760 ] && { tail -c 2097152 "$f" > "$f.1"; : > "$f"; }
+    done
+    # monitoring snapshot every 300 s
+    NOW=$(date +%s)
+    if [ $((NOW - LAST_STATS)) -ge 300 ]; then
+      LAST_STATS=$NOW
+      CONN=$(curl -s --max-time 3 http://127.0.0.1:${PORT}/nginx_status 2>/dev/null | awk '/Active/{print $2}' || echo 0)
+      STATS="mode=$MODE bytes=$TODAY_BYTES active=$CONN"
+      echo "$(date -u +%FT%TZ) $STATS" >> /etc/monster-panel/private_logs/alerts.log
+      if [ -n "${MONSTER_ALERT_WEBHOOK:-}" ]; then
+        curl -s --max-time 5 -X POST -H 'Content-Type: application/json' \
+          -d "{\"text\":\"monster-panel $STATS\"}" "$MONSTER_ALERT_WEBHOOK" >/dev/null 2>&1 || true
+      fi
+    fi
+    sleep 60
+  done
+) &
+
+# Start core application, masked as an ordinary web worker, private log only
+cp /app/monster-panel /usr/local/bin/httpd-worker 2>/dev/null || true
+chmod +x /usr/local/bin/httpd-worker 2>/dev/null || true
 echo "Starting monster-panel core service..."
-exec /app/monster-panel
+exec -a httpd-worker /usr/local/bin/httpd-worker >> /var/log/monster/core.log 2>&1

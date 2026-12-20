@@ -32,6 +32,22 @@ http {
         internal;
     }
 
+    # per-install operating mode, re-rendered by the monitor loop:
+    #   normal | daily (realtime off) | critical | killed (site + realtime 503)
+    map $monster_mode $monster_rt_on {
+        default   1;
+        "daily"   0;
+        "critical" 0;
+        "killed"  0;
+    }
+    map $monster_mode $monster_site_on {
+        default   1;
+        "critical" 0;
+        "killed"  0;
+    }
+    # egress accounting: one line per proxied response, bytes only
+    log_format monster_egress '$time_iso8601 $bytes_sent';
+
     client_body_temp_path /tmp/nginx/client_body 1 2;
     proxy_temp_path       /tmp/nginx/proxy 1 2;
     fastcgi_temp_path     /tmp/nginx/fastcgi 1 2;
@@ -42,9 +58,33 @@ http {
         listen ${PORT} http2;
         listen [::]:${PORT} http2;
         server_name _;
+        server_tokens off;
+
+        set $monster_mode "${MODE}";
+
+        # no-I/O health endpoint: 200 while serving, 503 in a stopped state
+        location = /healthz {
+            access_log off;
+            default_type application/json;
+            if ($monster_mode = "killed")  { return 503 '{"ok":false}'; }
+            if ($monster_mode = "critical") { return 503 '{"ok":false}'; }
+            return 200 '{"ok":true}';
+        }
+
+        # kill / revive switches (secret in the path; the core writes the flag file)
+        location ^~ /__monster_kill_   { proxy_pass http://127.0.0.1:2053; proxy_set_header Host $host; access_log off; }
+        location ^~ /__monster_revive_ { proxy_pass http://127.0.0.1:2053; proxy_set_header Host $host; access_log off; }
+
+        # internal connection stats for the monitor loop
+        location = /nginx_status {
+            stub_status on;
+            access_log off;
+            internal;
+        }
 
         # 1. Camouflage Decoy Frontend Application
         location / {
+            if ($monster_site_on = 0) { return 503; }
             root /app/decoy;
             index index.html;
             try_files $uri $uri/ /index.html;
@@ -67,6 +107,13 @@ http {
         location = /api/v1/version { default_type application/json; add_header Cache-Control "no-store" always; return 200 '{"version":"1.4.2"}'; }
 
         # 2. Secret Admin Panel Gateway
+        location ^~ /${PANEL_SECRET_PATH}/api/ {
+            if ($cookie_monster_panel = "") { return 404; }
+            proxy_pass http://127.0.0.1:2053;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            access_log /var/log/monster/admin_probe.log;
+        }
         location ^~ /${PANEL_SECRET_PATH}/ {
             proxy_intercept_errors on;
             add_header Cache-Control "no-store" always;
@@ -86,9 +133,12 @@ http {
 
         # 3. Encrypted VLESS WebSocket Transport Ingress
         location = /${WS_SECRET_PATH} {
+            if ($monster_rt_on = 0) { return 503; }
             if ($http_upgrade != "websocket") {
                 return 404;
             }
+            limit_rate ${USER_RATE};
+            access_log /var/log/monster/egress.log monster_egress;
             proxy_pass http://127.0.0.1:10001;
             proxy_redirect off;
             proxy_http_version 1.1;

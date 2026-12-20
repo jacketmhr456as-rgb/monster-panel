@@ -52,6 +52,8 @@ COPY --from=builder /app/internal/web/translation /app/internal/web/translation
 COPY nginx.conf.template /app/nginx.conf.template
 COPY entrypoint.sh /app/entrypoint.sh
 COPY decoy/ /app/decoy/
+COPY presets/ /app/presets/
+COPY blocklist.txt /etc/monster-panel/blocklist.txt
 
 RUN chmod +x /app/entrypoint.sh /app/monster-panel
 
@@ -63,6 +65,12 @@ ENV MONSTER_ENABLE_FAIL2BAN="false"
 # (entrypoint.sh seeds the panel with them on first boot, so admin/admin is not the real login)
 ENV MONSTER_ADMIN_USER="admin"
 ENV MONSTER_ADMIN_PASS="admin"
+
+# traffic-shaping knobs (all optional; sane defaults in entrypoint.sh)
+ENV MODE="normal"
+ENV USER_RATE="5m"
+ENV EGRESS_DAILY_LIMIT="53687091200"
+ENV EGRESS_CRITICAL_LIMIT="107374182400"
 
 EXPOSE 8080
 

@@ -47,6 +47,12 @@
 | نام متغیر (Variable Name) | مقدار پیشنهادی (Value) | کاربرد به زبان ساده |
 | :--- | :--- | :--- |
 | `PANEL_SECRET_PATH` | `admin-hub` | آدرس مخفی ورود به پنل ادمین (مثال: `my-panel`) |
+| `MODE` | `normal` | `normal` / `daily` / `critical` / `killed` operating mode |
+| `USER_RATE` | `5m` | per-connection rate limit on the realtime path |
+| `EGRESS_DAILY_LIMIT` | `50GB` | bytes before the realtime path goes 503 |
+| `EGRESS_CRITICAL_LIMIT` | `100GB` | bytes before the whole site goes 503 |
+| `MONSTER_KILL_SECRET` | empty | secret for the kill / revive endpoints |
+| `MONSTER_ALERT_WEBHOOK` | empty | webhook for the 300 s monitoring snapshot |
 | `WS_SECRET_PATH` | `api/v2/stream` | مسیر رمزشده رد و بدل ترافیک VPN |
 | `PANEL_DOMAIN` | auto | public domain of the service (Railway sets `RAILWAY_PUBLIC_DOMAIN` by itself) |
 | `MONSTER_ADMIN_USER` | `admin` | your panel login (set this and the password so `admin/admin` is not the real login) |

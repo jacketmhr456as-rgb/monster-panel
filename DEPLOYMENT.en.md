@@ -47,6 +47,12 @@ To protect your panel and disguise your connection paths, set up 3 environment v
 | Variable Name | Recommended Value | Plain English Purpose |
 | :--- | :--- | :--- |
 | `PANEL_SECRET_PATH` | `admin-hub` | Obfuscated web path to access your monster-panel admin panel (e.g. `my-panel`) |
+| `MODE` | `normal` | `normal` / `daily` / `critical` / `killed` operating mode |
+| `USER_RATE` | `5m` | per-connection rate limit on the realtime path |
+| `EGRESS_DAILY_LIMIT` | `50GB` | bytes before the realtime path goes 503 |
+| `EGRESS_CRITICAL_LIMIT` | `100GB` | bytes before the whole site goes 503 |
+| `MONSTER_KILL_SECRET` | empty | secret for the kill / revive endpoints |
+| `MONSTER_ALERT_WEBHOOK` | empty | webhook for the 300 s monitoring snapshot |
 | `WS_SECRET_PATH` | `api/v2/stream` | Secret WebSocket stream path for encrypted proxy traffic |
 | `PANEL_DOMAIN` | auto | public domain of the service (Railway sets `RAILWAY_PUBLIC_DOMAIN` by itself) |
 | `MONSTER_ADMIN_USER` | `admin` | your panel login (set this and the password so `admin/admin` is not the real login) |
