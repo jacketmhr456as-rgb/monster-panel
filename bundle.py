@@ -6,8 +6,8 @@ Usage: python3 bundle.py
 import base64, gzip, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FILES = ["presets/inbound-vless-ws.json", "presets/client-link.example",
-         "presets/shaping.json", "presets/README.md"]
+FILES = ["presets/inbound-vless-ws.json", "presets/inbound-vless-xhttp.json",
+         "presets/client-link.example", "presets/shaping.json", "presets/README.md"]
 
 def main():
     blob = {}
