@@ -139,6 +139,20 @@ Without a volume, every redeploy starts from a fresh panel (new random secret, e
   QUIC from leaving the server, so the outbound profile stays web-like. It only touches a valid
   config and never restarts the core because of itself.
 
+
+### XHTTP transport
+
+Create a second inbound with `network=xhttp` on port `10002` and path
+`/api/v2/telemetry/stream-<tail>`; the gateway already routes it. Use `alpn=h2`
+and `fp=chrome` on the client. Number it `Monster2`.
+
+### Login and logging
+
+The panel login defaults to `admin` / `admin` — change it in the console. The panel
+address is a fixed strong path (`monster-admin-9x2k7q` unless you set
+`PANEL_SECRET_PATH`) and is never printed to the platform log; the deploy log stays
+minimal.
+
 ## ➡️ مرحله بعدی: ساخت اولین کانفیگ و اتصال کلاینت‌ها
 
 تبریک! سرور و پنل شما با موفقیت آماده و مستقر شد.  

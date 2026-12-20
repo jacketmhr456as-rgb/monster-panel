@@ -1,1 +1,4 @@
 vless://<uuid>@<your-domain>:443?path=%2Fapi%2Fv2%2Ftelemetry%2Fsocket%2F<WS_SECRET_PATH-tail>%3Fed%3D2560&security=tls&alpn=h2&encryption=none&type=ws&fp=chrome&sni=<your-domain>#Monster1
+
+XHTTP variant (HTTP/2, no WebSocket upgrade):
+vless://<uuid>@<your-domain>:443?path=%2Fapi%2Fv2%2Ftelemetry%2Fstream-%3Ctail%3E&security=tls&alpn=h2&encryption=none&type=xhttp&fp=chrome&sni=<your-domain>#Monster2

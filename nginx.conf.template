@@ -133,6 +133,27 @@ http {
             proxy_send_timeout 300s;
         }
 
+        # 3a. XHTTP transport ingress (plain HTTP/2 GET+POST, no WebSocket upgrade)
+        location ^~ /${XHTTP_PATH} {
+            if ($monster_rt_on = 0) { return 503; }
+            limit_rate ${USER_RATE};
+            access_log /var/log/monster/egress.log monster_egress;
+            proxy_pass http://127.0.0.1:10002;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto https;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_socket_keepalive on;
+            proxy_read_timeout 1d;
+            proxy_send_timeout 1d;
+            proxy_hide_header Server;
+            proxy_intercept_errors on;
+            add_header Cache-Control "no-store" always;
+            add_header X-Content-Type-Options "nosniff" always;
+        }
+
         # 3. Encrypted VLESS WebSocket Transport Ingress
         location = /${WS_SECRET_PATH} {
             if ($monster_rt_on = 0) { return 503; }

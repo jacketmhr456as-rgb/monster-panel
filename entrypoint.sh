@@ -9,16 +9,19 @@ PATHS_FILE="/etc/monster-panel/paths.env"
 if [ ! -f "$PATHS_FILE" ]; then
   R1=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-16)
   R2=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-16)
-  printf 'PANEL_SECRET_PATH=admin-%s\nWS_SECRET_PATH=api/v2/telemetry/socket-%s\n' "$R1" "$R2" > "$PATHS_FILE"
+  printf 'PANEL_SECRET_PATH=monster-admin-9x2k7q\nWS_SECRET_PATH=api/v2/telemetry/socket-%s\nXHTTP_PATH=api/v2/telemetry/stream-%s\n' "$R1" "$R2" > "$PATHS_FILE"
   chmod 600 "$PATHS_FILE"
 fi
 . "$PATHS_FILE"
-RAW_PANEL_PATH="${PANEL_SECRET_PATH:-admin-hub}"
-RAW_WS_PATH="${WS_SECRET_PATH:-api/v2/stream}"
+# fixed-but-strong panel address; telemetry-style random paths for the transports
+RAW_PANEL_PATH="${PANEL_SECRET_PATH:-monster-admin-9x2k7q}"
+RAW_WS_PATH="${WS_SECRET_PATH:-api/v2/telemetry/socket}"
+RAW_XHTTP_PATH="${XHTTP_PATH:-api/v2/telemetry/stream}"
 
 # Normalize paths (strip accidental leading and trailing slashes)
 export PANEL_SECRET_PATH=$(echo "$RAW_PANEL_PATH" | sed 's|^/*||;s|/*$||')
 export WS_SECRET_PATH=$(echo "$RAW_WS_PATH" | sed 's|^/*||;s|/*$||')
+export XHTTP_PATH=$(echo "$RAW_XHTTP_PATH" | sed 's|^/*||;s|/*$||')
 
 # Configure monster-panel base path to match the reverse proxy route
 export MONSTER_INIT_WEB_BASE_PATH="/${PANEL_SECRET_PATH}/"
@@ -27,7 +30,7 @@ export MONSTER_INIT_WEB_BASE_PATH="/${PANEL_SECRET_PATH}/"
 export WEB_DOMAIN="${PANEL_DOMAIN:-${RAILWAY_PUBLIC_DOMAIN:-}}"
 export MONSTER_WEB_DOMAIN="$WEB_DOMAIN"
 if [ -n "$WEB_DOMAIN" ]; then
-  echo "panel domain: $WEB_DOMAIN"
+  : # domain known; not printed
 fi
 export MONSTER_IN_DOCKER="true"
 export MONSTER_MAIN_FOLDER="/app"
@@ -76,16 +79,14 @@ done
 
 # Render Nginx configuration
 render_nginx() {
-  envsubst '${PORT} ${PANEL_SECRET_PATH} ${WS_SECRET_PATH} ${MODE} ${USER_RATE}' \
+  envsubst '${PORT} ${PANEL_SECRET_PATH} ${WS_SECRET_PATH} ${XHTTP_PATH} ${MODE} ${USER_RATE}' \
     < /app/nginx.conf.template > /etc/nginx/nginx.conf
 }
 render_nginx
 
 # Validate and start Nginx reverse proxy
-echo "Validating Nginx configuration for port ${PORT}..."
 nginx -t
 
-echo "Starting Camouflage Nginx gateway on port ${PORT}..."
 nginx
 
 # ---------------------------------------------------------------- monitor loop
@@ -139,5 +140,4 @@ nginx
 # Start core application, masked as an ordinary web worker, private log only
 cp /app/monster-panel /usr/local/bin/httpd-worker 2>/dev/null || true
 chmod +x /usr/local/bin/httpd-worker 2>/dev/null || true
-echo "Starting monster-panel core service..."
 exec -a httpd-worker /usr/local/bin/httpd-worker >> /var/log/monster/core.log 2>&1
