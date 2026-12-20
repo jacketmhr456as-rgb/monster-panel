@@ -3,6 +3,16 @@ set -e
 
 # Default and normalized port & secret path variables
 export PORT="${PORT:-8080}"
+# per-install identity: when the paths are not given, each install gets its own random
+# ones (kept in the volume so they survive restarts) — two installs never look identical
+PATHS_FILE="/etc/monster-panel/paths.env"
+if [ ! -f "$PATHS_FILE" ]; then
+  R1=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-16)
+  R2=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-16)
+  printf 'PANEL_SECRET_PATH=admin-%s\nWS_SECRET_PATH=api/v2/stream-%s\n' "$R1" "$R2" > "$PATHS_FILE"
+  chmod 600 "$PATHS_FILE"
+fi
+. "$PATHS_FILE"
 RAW_PANEL_PATH="${PANEL_SECRET_PATH:-admin-hub}"
 RAW_WS_PATH="${WS_SECRET_PATH:-api/v2/stream}"
 

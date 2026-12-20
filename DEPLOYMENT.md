@@ -117,6 +117,22 @@ Mount a volume at `/etc/monster-panel` so the panel database, tokens and setting
 
 Without a volume, every redeploy starts from a fresh panel (new random secret, empty client list).
 
+
+### What the gateway does behind the scenes
+
+- **HTTP/2** on the public listener, warm keep-alive connections (180 s, 100k requests) so the
+  traffic pattern looks like a normal website with persistent connections.
+- **Own error pages**: unknown paths and backend errors render the site's 404 / 50x pages, never
+  a default nginx page.
+- **Small public API surface**: `/api/v1/status` and `/api/v1/version` return plain JSON, like any
+  web app would.
+- **Per-install identity**: if `PANEL_SECRET_PATH` / `WS_SECRET_PATH` are not set, each install
+  generates its own random paths (kept in `/etc/monster-panel/paths.env`), so two deployments
+  never look identical.
+- **Quiet routing**: a one-time database seeder adds routing rules that keep torrent traffic and
+  QUIC from leaving the server, so the outbound profile stays web-like. It only touches a valid
+  config and never restarts the core because of itself.
+
 ## ➡️ مرحله بعدی: ساخت اولین کانفیگ و اتصال کلاینت‌ها
 
 تبریک! سرور و پنل شما با موفقیت آماده و مستقر شد.  

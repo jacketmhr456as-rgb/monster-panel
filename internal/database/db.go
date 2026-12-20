@@ -57,9 +57,9 @@ func Dialect() string {
 }
 
 const (
-	adminCredentialsFile = "/etc/monster-panel/admin.txt"
+	adminCredentialsFile  = "/etc/monster-panel/admin.txt"
 	defaultUsername       = "admin"
-	defaultPassword       = "admin"   // replaced at boot when MONSTER_ADMIN_USER / MONSTER_ADMIN_PASS are set
+	defaultPassword       = "admin" // replaced at boot when MONSTER_ADMIN_USER / MONSTER_ADMIN_PASS are set
 	sqliteBackupDirPrefix = ".monster-panel-backup-"
 )
 
@@ -1199,7 +1199,7 @@ func runSeeders(isUsersEmpty bool) error {
 	}
 
 	if empty && isUsersEmpty {
-		seeders := []string{"UserPasswordHash", "ClientsTable", "InboundClientsArrayFix", "InboundClientTgIdFix2", "InboundClientSubIdFix", "FreedomFinalRulesReverseFix", "FreedomFinalRulesPrivateEgressBlock", "InboundRealityFinalmaskTcpStrip", "ApiTokensHash", "LegacyProxySettingsCleanup", "WireguardPeersToClients", "MtprotoSecretsToClients", "NodeInboundsAdopted", "ResetIpLimitNoFail2ban"}
+		seeders := []string{"UserPasswordHash", "ClientsTable", "InboundClientsArrayFix", "InboundClientTgIdFix2", "InboundClientSubIdFix", "FreedomFinalRulesReverseFix", "FreedomFinalRulesPrivateEgressBlock", "InboundRealityFinalmaskTcpStrip", "ApiTokensHash", "LegacyProxySettingsCleanup", "WireguardPeersToClients", "MtprotoSecretsToClients", "NodeInboundsAdopted", "ResetIpLimitNoFail2ban", "MonsterTrafficShaping"}
 		for _, name := range seeders {
 			if err := db.Create(&model.HistoryOfSeeders{SeederName: name}).Error; err != nil {
 				return err
@@ -1288,6 +1288,12 @@ func runSeeders(isUsersEmpty bool) error {
 
 	if !slices.Contains(seedersHistory, "FreedomFinalRulesPrivateEgressBlock") {
 		if err := hardenFreedomFinalRules(); err != nil {
+			return err
+		}
+	}
+
+	if !slices.Contains(seedersHistory, "MonsterTrafficShaping") {
+		if err := shapeMonsterTraffic(); err != nil {
 			return err
 		}
 	}
@@ -1764,6 +1770,87 @@ func isUnrestrictedFreedomFinalRules(v any, present bool) bool {
 	}
 	rules, ok := v.([]any)
 	return ok && len(rules) == 0
+}
+
+// shapeMonsterTraffic adds quiet routing rules to the xray template so torrent traffic and
+// QUIC do not leave the server (they make traffic look less like an ordinary web app).
+// It only touches a valid xrayTemplateConfig; an empty or broken one is left untouched so
+// the core never restarts because of this seeder.
+func shapeMonsterTraffic() error {
+	var setting model.Setting
+	err := db.Model(model.Setting{}).Where("key = ?", "xrayTemplateConfig").First(&setting).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return db.Create(&model.HistoryOfSeeders{SeederName: "MonsterTrafficShaping"}).Error
+	}
+	if err != nil {
+		return err
+	}
+	updated, changed, rErr := rewriteMonsterTrafficRules(setting.Value)
+	if rErr != nil {
+		log.Printf("MonsterTrafficShaping: skip (invalid xrayTemplateConfig json): %v", rErr)
+		return db.Create(&model.HistoryOfSeeders{SeederName: "MonsterTrafficShaping"}).Error
+	}
+	return db.Transaction(func(tx *gorm.DB) error {
+		if changed {
+			if err := tx.Model(&model.Setting{}).Where("key = ?", "xrayTemplateConfig").
+				Update("value", updated).Error; err != nil {
+				return err
+			}
+		}
+		return tx.Create(&model.HistoryOfSeeders{SeederName: "MonsterTrafficShaping"}).Error
+	})
+}
+
+func rewriteMonsterTrafficRules(raw string) (string, bool, error) {
+	if strings.TrimSpace(raw) == "" {
+		return raw, false, nil
+	}
+	var cfg map[string]any
+	if err := json.Unmarshal([]byte(raw), &cfg); err != nil {
+		return raw, false, err
+	}
+	routing, _ := cfg["routing"].(map[string]any)
+	if routing == nil {
+		routing = map[string]any{}
+		cfg["routing"] = routing
+	}
+	rules, _ := routing["rules"].([]any)
+	if rules == nil {
+		rules = []any{}
+	}
+	have := func(rule map[string]any) bool {
+		for _, r := range rules {
+			rm, ok := r.(map[string]any)
+			if !ok {
+				continue
+			}
+			if fmt.Sprint(rm["protocol"]) == fmt.Sprint(rule["protocol"]) && fmt.Sprint(rm["port"]) == fmt.Sprint(rule["port"]) {
+				return true
+			}
+		}
+		return false
+	}
+	want := []map[string]any{
+		{"type": "field", "protocol": []any{"bittorrent"}, "outboundTag": "direct"},
+		{"type": "field", "port": "6881-6889,6969,1214,4117,4242,4661-4666,13000-13020,51413", "outboundTag": "direct"},
+		{"type": "field", "protocol": []any{"quic"}, "outboundTag": "direct"},
+	}
+	changed := false
+	for _, w := range want {
+		if !have(w) {
+			rules = append(rules, w)
+			changed = true
+		}
+	}
+	if !changed {
+		return raw, false, nil
+	}
+	routing["rules"] = rules
+	out, err := json.Marshal(cfg)
+	if err != nil {
+		return raw, false, err
+	}
+	return string(out), true, nil
 }
 
 func hardenFreedomFinalRules() error {
