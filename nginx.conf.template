@@ -13,6 +13,9 @@ http {
     access_log off;
     sendfile on;
     tcp_nodelay on;
+    gzip on;
+    gzip_vary on;
+    gzip_types text/css application/javascript image/svg+xml application/json text/plain;
     keepalive_timeout 180;
     keepalive_requests 100000;
     client_max_body_size 50M;
@@ -45,6 +48,18 @@ http {
             root /app/decoy;
             index index.html;
             try_files $uri $uri/ /index.html;
+            add_header X-Content-Type-Options "nosniff" always;
+            add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+            add_header X-Frame-Options "SAMEORIGIN" always;
+            add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+        }
+
+        # static assets of the site: long-lived cache like any web app
+        location ~* \.(css|js|svg|png|ico|woff2?)$ {
+            root /app/decoy;
+            expires 7d;
+            add_header Cache-Control "public" always;
+            add_header X-Content-Type-Options "nosniff" always;
         }
 
         # 1b. Small public API surface a website of this kind would plausibly have

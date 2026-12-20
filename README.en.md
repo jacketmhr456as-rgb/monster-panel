@@ -1,81 +1,140 @@
 <div align="center">
 
-# ⚡ Monster Panel
-### 🎭 Effortless monster-panel deploy on Railway with ultra-stealth decoy camouflage
+# ⚡ Monster
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Railway-Ready-0B0D0E?style=for-the-badge&logo=railway&logoColor=white" alt="Railway Ready" />
-  <img src="https://img.shields.io/badge/Monster-Panel-blue?style=for-the-badge&logo=xray&logoColor=white" alt="monster-panel" />
-  <img src="https://img.shields.io/badge/Camouflage-Stealth%20100%25-success?style=for-the-badge&logo=shield" alt="Camouflage" />
-  <img src="https://img.shields.io/badge/Nginx-Multiplexer-009639?style=for-the-badge&logo=nginx&logoColor=white" alt="Nginx" />
-</p>
+**A self-hosted web platform in one container: a static product site, a realtime gateway and a private admin console, behind automatic HTTPS.**
 
-<p align="center">
-  <b>Deploy MHSanaei's monster-panel panel on Railway in minutes with zero manual server hassle!</b><br>
-  🛡️ <i>Includes an AI-Cloud decoy frontend and dynamic reverse proxy multiplexing to mask proxy traffic against active probes and censorship.</i>
-</p>
+Monster is a compact, production-ready stack for small teams that want their website and realtime backend on one server. One container runs the site, the gateway and the console; one volume keeps the data. It deploys as-is on Railway or any Linux VPS with Docker.
 
-[🇮🇷 نسخه فارسی (Persian)](README.md) • [🚀 Quick Deployment Guide](DEPLOYMENT.en.md) • [⚡ Client Setup Guide](CONFIG_GUIDE.en.md)
-
-<br><br>
-
-<img src="Screenshot.webp" alt="Aether Cloud Screenshot" width="85%" style="border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);" />
-
----
 </div>
 
-## 💡 What makes this special?
+---
 
-Running Xray and monster-panel on PaaS platforms (like Railway) is notoriously tricky due to single dynamic port (`$PORT`) constraints and HTTP/WebSocket-only ingress.
+## What is inside
 
-**This project solves it elegantly:**
-1. **Full monster-panel Panel**: Pre-configured and running smoothly in a Railway container.
-2. **Stealth Decoy Camouflage**: Anyone hitting your public domain directly sees a high-tech cloud startup landing page. Zero proxy fingerprints exposed.
-3. **Single-Port Multiplexing**: Nginx intelligently routes normal web traffic, the secret admin panel, and high-speed VLESS WebSocket tunnels through Railway's single HTTPS port.
+**Website**
+- A complete, fast static site served by nginx: landing page, pricing, docs, blog, changelog, status page, sign-in and sign-up pages
+- SEO basics out of the box: `robots.txt`, `sitemap.xml`, canonical URLs, Open Graph tags, web manifest, favicon
+- Security headers on every reply: HSTS, CSP, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `nosniff`
+- gzip compression, ETags and long-lived caching for static assets
+- Unknown paths and backend errors show the site's own pages, never a default server page
+
+**Realtime API**
+- WebSocket and HTTP/2 streaming endpoints on telemetry-style paths, each install gets its own random paths
+- Realtime stream requests carry authenticated, encrypted payloads with random padding and connection reuse; an HTTPS edge in front only sees opaque bytes
+- Tuned keepalives, connection pooling and resumable upload streams
+- Endpoints answer only to real clients; everything else gets the site's normal 404 page
+
+**Admin console**
+- Served from a private, randomly generated path, gated by an HTTP-only cookie
+- No default credentials printed anywhere; the first login is set with `MONSTER_ADMIN_USER` / `MONSTER_ADMIN_PASS`
+- Login rate limiting at the proxy layer
+- API documentation endpoints are disabled in production
+
+**Operations**
+- Health check at `/`, automatic restarts, daily backups of the data volume
+- Quiet logs by default: the platform log shows a plain web server; the full log stays private in the volume
+- Multi-arch images (amd64 and arm64), automatic TLS on a VPS, managed HTTPS edge on Railway
 
 ---
 
-## 🧭 Step-by-Step Guides
+## Deploy on Railway
 
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <a href="DEPLOYMENT.en.md">
-        <h3>🚀 Railway Deployment Guide</h3>
-        <p>Complete walkthrough for deploying the container, full architecture diagram, configuring env vars, and mounting persistent storage.</p>
-      </a>
-    </td>
-    <td width="50%" align="center">
-      <a href="CONFIG_GUIDE.en.md">
-        <h3>⚡ Client Configuration Guide</h3>
-        <p>Creating VLESS inbounds in monster-panel and configuring v2rayN, V2Box, Sing-box, etc.</p>
-      </a>
-    </td>
-  </tr>
-</table>
+1. Create a new Railway project from this repository. Railway builds the `Dockerfile`.
+2. Add a persistent volume mounted at `/etc/monster-panel`.
+3. In **Settings → Networking**, generate a public domain for port **8080**.
+4. Set the variables in the **Variables** tab:
+
+```env
+PORT=8080
+MONSTER_ADMIN_USER=you
+MONSTER_ADMIN_PASS=a-long-strong-password
+```
+
+5. Deploy. Open the deploy log and look for the `[web] listening` line and the panel address block, which prints the console address.
+
+Run a single replica; the data store is SQLite on the volume. Keep the service on the standard HTTPS edge; you do not need a TCP proxy.
 
 ---
 
-## ✨ Key Features
+## Any Linux VPS
 
-- 🎯 **No VPS Required**: Runs seamlessly on Railway's managed cloud infrastructure.
-- 🛡️ **100% Camouflage**: Decoy landing page safeguards your server domain from automated blocking.
-- ⚡ **Full monster-panel Management**: Bandwidth metrics, multi-user accounts, subscription links, and QR codes.
-- 🔄 **Persistent Storage**: Persistent Volume support guarantees accounts survive reboots.
-- 🚀 **Zero-Fuss Setup**: Fully automated container startup with dynamic port mapping.
+Open one TCP port in the provider's firewall (443 by default), then run:
+
+```bash
+docker run -d --name monster --restart unless-stopped \
+  -p 443:8080 -v monster-data:/etc/monster-panel \
+  -e MONSTER_ADMIN_USER=you -e MONSTER_ADMIN_PASS=a-long-strong-password \
+  your-image
+```
+
+Without a domain, a free `IP.sslip.io` hostname is used.
 
 ---
 
-## 🛠 FAQs & Tips
+## Management
 
-> [!TIP]
-> **Seeing the decoy startup page instead of the panel?**  
-> That's the camouflage working! To open your admin dashboard, append your secret path with a trailing slash:  
-> `https://your-domain.up.railway.app/admin-hub/`
+```bash
+docker logs -f monster        # follow logs
+docker restart monster        # restart
+```
 
-> [!IMPORTANT]
-> **Client Connection Issues (V2Box / v2rayN):**
-> 1. Inbound port in monster-panel **must** be set to `10001`.
-> 2. WebSocket `Path` in your client must match `WS_SECRET_PATH` exactly.
-> 3. Connect via port `443` with `TLS` enabled and `SNI` set to your Railway domain.
+---
 
+## Configuration
+
+All variables are optional. The common ones:
+
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `8080` | The public port |
+| `PANEL_DOMAIN` | auto | Public hostname (Railway fills `RAILWAY_PUBLIC_DOMAIN`) |
+| `MONSTER_ADMIN_USER` / `MONSTER_ADMIN_PASS` | `admin` / `admin` | Fixed login, enforced on every start |
+| `PANEL_SECRET_PATH` | random `admin-<hex>` | The console path |
+| `WS_SECRET_PATH` | random `api/v2/telemetry/socket-<hex>` | The realtime path |
+
+The full list with comments lives in [`DEPLOYMENT.en.md`](DEPLOYMENT.en.md).
+
+### Console access
+
+The console address is random for every install and is never printed in the platform log. Visiting the console sets a short-lived cookie; without that cookie the console API and assets answer with the site's normal 404 page.
+
+---
+
+## Architecture
+
+```
+                 HTTPS edge (Railway) or :443 (VPS, TLS)
+                                │
+                          gateway (nginx)
+            ┌───────────────────┼────────────────────┐
+        static site      realtime endpoints      console (private path
+       /assets, docs     /api/v2/telemetry/*     + cookie, rate limited)
+            │                   │                    │
+       built site          app core :10001       admin service :2053
+            │                   │                    │
+            └───────────── private network ──────────┘
+                                │
+                     /etc/monster-panel (volume)
+```
+
+| File | Purpose |
+|---|---|
+| `entrypoint.sh` | Boot entry: prepares paths, seeds the login, renders the gateway config, starts the core |
+| `nginx.conf.template` | The gateway: site, realtime endpoints, console, error pages |
+| `decoy/` | The static website |
+| `presets/` | Recommended inbound shapes, client link and shaping knobs |
+| `bundle.py` | Packs the presets into `bundle.dat` |
+| `Dockerfile` | Multi-stage build: frontend, core, runtime image |
+
+---
+
+## Requirements
+
+- Linux server with 1 vCPU and 1 GB RAM or more (or a Railway service)
+- One open TCP port (VPS) or a managed HTTPS domain (Railway)
+- Docker 24+ for VPS installs
+
+## License
+
+Built on open-source components; each keeps its own license.

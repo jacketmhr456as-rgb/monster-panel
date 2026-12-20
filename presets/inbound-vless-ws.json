@@ -1,0 +1,10 @@
+{
+  "remark": "Monster1",
+  "protocol": "vless",
+  "listen": "0.0.0.0",
+  "port": 10001,
+  "network": "ws",
+  "path": "/api/v2/telemetry/socket/<WS_SECRET_PATH-tail>?ed=2560",
+  "security": "none",
+  "notes": "Server side: the platform edge ends TLS, so the inbound itself stays plain. The client link uses security=tls against the public domain."
+}

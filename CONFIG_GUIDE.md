@@ -45,7 +45,7 @@
 | **Listening IP** | `0.0.0.0` | بدون تغییر بماند |
 | **Port** | `10001` | ⚠️ **حتماً عدد `10001` باشد** (سرور Nginx ترافیک را به این پورت هدایت می‌کند) |
 | **Network / Transmission** | `ws` (یا WebSocket) | برای عبور ترافیک از شبکه وب‌سوکت |
-| **Path** | `/api/v2/stream` | ⚠️ **دقیقاً همان مقداری که در `WS_SECRET_PATH` گذاشتید با یک `/` در ابتدا** |
+| **Path** | `/api/v2/telemetry/socket-<tail>?ed=2560` | ⚠️ **همان `WS_SECRET_PATH` با یک `/` در ابتدا و پسونده `?ed=2560` (early data)** |
 | **Security** | `none` | ⚠️ داخل پنل روی `none` باشد (چون Railway خودکار SSL دارد) |
 | **Client UUID** | دکمه تولید خودکار | شناسه یکتای کاربر شماست |
 
@@ -85,7 +85,9 @@
 | **شناسه کاربر / User ID / UUID** | مقدار Client UUID ساخته شده در پنل |
 | **رمزنگاری / Encryption** | `none` |
 | **نوع شبکه / Transport / Network** | `ws` (WebSocket) |
-| **مسیر وب‌سوکت / WebSocket Path** | `/api/v2/stream` (یا همان متغیر `WS_SECRET_PATH`) |
+| **مسیر وب‌سوکت / WebSocket Path** | `/api/v2/telemetry/socket-<tail>?ed=2560` (همان `WS_SECRET_PATH` با `?ed=2560`) |
 | **هاست / Host Header** | دامنه Railway شما |
+| **ALPN** | `h2` |
+| **Fingerprint / fp** | `chrome` |
 | **امنیت / TLS / Security** | **فعال (TLS)** |
 | **اس‌ان‌آی / SNI / Server Name** | دامنه Railway شما |

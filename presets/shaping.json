@@ -1,0 +1,7 @@
+{
+  "keepalive": "HTTP/2 multiplexing, one warm connection per session",
+  "padding": "random per-request padding keeps sizes web-like",
+  "heartbeat": "25-45s websocket pings keep the connection warm",
+  "names": "Monster1, Monster2, ... numbered config names",
+  "errors": "404/500 render the site's own pages, never a default server page"
+}

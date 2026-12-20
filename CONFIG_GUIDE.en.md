@@ -45,7 +45,7 @@ This beginner-friendly guide walks you step-by-step through logging into your **
 | **Listening IP** | `0.0.0.0` | Leave default |
 | **Port** | `10001` | ⚠️ **Must be `10001`** (Nginx internally routes proxy traffic to this port) |
 | **Network / Transmission** | `ws` (or WebSocket) | Needed for HTTP/WebSocket reverse proxy tunneling |
-| **Path** | `/api/v2/stream` | ⚠️ **Must match your `WS_SECRET_PATH` with a leading `/`** |
+| **Path** | `/api/v2/telemetry/socket-<tail>?ed=2560` | ⚠️ **Your `WS_SECRET_PATH` with a leading `/` and the `?ed=2560` early-data suffix** |
 | **Security** | `none` | ⚠️ Keep `none` inside panel (Railway automatically terminates SSL/TLS) |
 | **Client UUID** | Click generate button | Unique identifier for your client |
 
