@@ -1,0 +1,11 @@
+{
+  "remark": "Monster3",
+  "protocol": "vless",
+  "listen": "127.0.0.1",
+  "port": 10003,
+  "network": "httpupgrade",
+  "path": "/api/v2/telemetry/control-<tail>",
+  "security": "none",
+  "alpn": "h2",
+  "notes": "HTTPUpgrade transport: long-lived HTTP/1.1 without WebSocket framing."
+}

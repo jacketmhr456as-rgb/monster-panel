@@ -1,7 +1,7 @@
 {
   "remark": "Monster1",
   "protocol": "vless",
-  "listen": "0.0.0.0",
+  "listen": "127.0.0.1",
   "port": 10001,
   "network": "ws",
   "path": "/api/v2/telemetry/socket/<WS_SECRET_PATH-tail>?ed=2560",

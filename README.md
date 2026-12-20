@@ -104,30 +104,23 @@ The console address is random for every install and is never printed in the plat
 ## Architecture
 
 ```
-                 HTTPS edge (Railway) or :443 (VPS, TLS)
-                                │
-                          gateway (nginx)
-            ┌───────────────────┼────────────────────┐
-        static site      realtime endpoints      console (private path
-       /assets, docs     /api/v2/telemetry/*     + cookie, rate limited)
-            │                   │                    │
-       built site          app core :10001       admin service :2053
-            │                   │                    │
-            └───────────── private network ──────────┘
-                                │
-                     /etc/monster-panel (volume)
+                  HTTPS edge (Railway) or :443 (VPS, TLS)
+                                   │
+                         gateway (nginx, one port)
+      ┌───────────────┬────────────────────────┬─────────────────────┐
+  static site     realtime API               console             ops / health
+  /  /assets      /api/v2/telemetry/*        /monster-admin-*     /healthz
+      │              │                        │                   /api/v1/*
+  built site    app core (private, 127.0.0.1)  admin service      monitor loop
+                :10001 WS  :10002 XHTTP  :10003 HTTPUpgrade  :2053
+                └──────────────── private network ────────────────┘
+                                   │
+              /etc/monster-panel (volume: db, logs, backups, paths, brand)
 ```
 
-| File | Purpose |
-|---|---|
-| `entrypoint.sh` | Boot entry: prepares paths, seeds the login, renders the gateway config, starts the core |
-| `nginx.conf.template` | The gateway: site, realtime endpoints, console, error pages |
-| `decoy/` | The static website |
-| `presets/` | Recommended inbound shapes, client link and shaping knobs |
-| `bundle.py` | Packs the presets into `bundle.dat` |
-| `Dockerfile` | Multi-stage build: frontend, core, runtime image |
-
----
+Three transports, one edge: WebSocket, XHTTP and HTTPUpgrade all terminate on the same
+public port and land on private localhost ports, so the outside world only ever sees a
+single HTTPS website.
 
 ## Requirements
 

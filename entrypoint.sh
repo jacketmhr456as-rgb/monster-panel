@@ -17,11 +17,13 @@ fi
 RAW_PANEL_PATH="${PANEL_SECRET_PATH:-monster-admin-9x2k7q}"
 RAW_WS_PATH="${WS_SECRET_PATH:-api/v2/telemetry/socket}"
 RAW_XHTTP_PATH="${XHTTP_PATH:-api/v2/telemetry/stream}"
+RAW_HTTPUP_PATH="${HTTPUP_PATH:-api/v2/telemetry/control}"
 
 # Normalize paths (strip accidental leading and trailing slashes)
 export PANEL_SECRET_PATH=$(echo "$RAW_PANEL_PATH" | sed 's|^/*||;s|/*$||')
 export WS_SECRET_PATH=$(echo "$RAW_WS_PATH" | sed 's|^/*||;s|/*$||')
 export XHTTP_PATH=$(echo "$RAW_XHTTP_PATH" | sed 's|^/*||;s|/*$||')
+export HTTPUP_PATH=$(echo "$RAW_HTTPUP_PATH" | sed 's|^/*||;s|/*$||')
 
 # Configure monster-panel base path to match the reverse proxy route
 export MONSTER_INIT_WEB_BASE_PATH="/${PANEL_SECRET_PATH}/"
@@ -79,7 +81,7 @@ done
 
 # Render Nginx configuration
 render_nginx() {
-  envsubst '${PORT} ${PANEL_SECRET_PATH} ${WS_SECRET_PATH} ${XHTTP_PATH} ${MODE} ${USER_RATE}' \
+  envsubst '${PORT} ${PANEL_SECRET_PATH} ${WS_SECRET_PATH} ${XHTTP_PATH} ${HTTPUP_PATH} ${MODE} ${USER_RATE}' \
     < /app/nginx.conf.template > /etc/nginx/nginx.conf
 }
 render_nginx
@@ -121,6 +123,14 @@ nginx
         tail -c 2097152 "$f" > "$f.1"; : > "$f"
       fi
     done
+    # daily database backup to the volume (keep the last 7)
+    if [ $((NOW - ${LAST_BACKUP:-0})) -ge 86400 ]; then
+      LAST_BACKUP=$NOW
+      mkdir -p /etc/monster-panel/backups
+      SRC=$(ls /etc/monster-panel/*.sqlite3 2>/dev/null | head -1)
+      [ -n "$SRC" ] && cp "$SRC" "/etc/monster-panel/backups/monster-$(date -u +%Y%m%d).sqlite3"
+      ls -1t /etc/monster-panel/backups/monster-*.sqlite3 2>/dev/null | tail -n +8 | xargs -r rm -f
+    fi
     # monitoring snapshot every 300 s
     NOW=$(date +%s)
     if [ $((NOW - LAST_STATS)) -ge 300 ]; then

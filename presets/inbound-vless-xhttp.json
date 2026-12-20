@@ -1,7 +1,7 @@
 {
   "remark": "Monster2",
   "protocol": "vless",
-  "listen": "0.0.0.0",
+  "listen": "127.0.0.1",
   "port": 10002,
   "network": "xhttp",
   "path": "/api/v2/telemetry/stream-<tail>",
