@@ -106,6 +106,17 @@ To protect your panel and disguise your connection paths, set up 3 environment v
 
 ---
 
+
+### Persistence (recommended)
+
+Mount a volume at `/etc/monster-panel` so the panel database, tokens and settings survive redeploys:
+
+| Mount path | Purpose |
+|---|---|
+| `/etc/monster-panel` | panel database (SQLite), node-token key, admin seed file |
+
+Without a volume, every redeploy starts from a fresh panel (new random secret, empty client list).
+
 ## ➡️ Next Step: Accessing the Panel & Generating Configs
 
 Congratulations! Your server is up and running.  

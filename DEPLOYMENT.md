@@ -106,6 +106,17 @@
 
 ---
 
+
+### Persistence (recommended)
+
+Mount a volume at `/etc/monster-panel` so the panel database, tokens and settings survive redeploys:
+
+| Mount path | Purpose |
+|---|---|
+| `/etc/monster-panel` | panel database (SQLite), node-token key, admin seed file |
+
+Without a volume, every redeploy starts from a fresh panel (new random secret, empty client list).
+
 ## ➡️ مرحله بعدی: ساخت اولین کانفیگ و اتصال کلاینت‌ها
 
 تبریک! سرور و پنل شما با موفقیت آماده و مستقر شد.  
