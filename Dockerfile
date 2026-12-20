@@ -53,6 +53,7 @@ COPY nginx.conf.template /app/nginx.conf.template
 COPY entrypoint.sh /app/entrypoint.sh
 COPY decoy/ /app/decoy/
 COPY presets/ /app/presets/
+COPY blocklist.txt /app/blocklist.txt
 COPY blocklist.txt /etc/monster-panel/blocklist.txt
 
 RUN chmod +x /app/entrypoint.sh /app/monster-panel

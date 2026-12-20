@@ -1856,6 +1856,24 @@ func rewriteMonsterTrafficRules(raw string) (string, bool, error) {
 		return raw, false, nil
 	}
 	routing["rules"] = rules
+	// make sure the blocklist rules have somewhere to send traffic
+	outbounds, _ := cfg["outbounds"].([]any)
+	if outbounds == nil {
+		outbounds = []any{}
+	}
+	hasBlock := false
+	for _, ob := range outbounds {
+		if m, ok := ob.(map[string]any); ok {
+			if t, _ := m["tag"].(string); t == "block" {
+				hasBlock = true
+			}
+		}
+	}
+	if !hasBlock {
+		outbounds = append(outbounds, map[string]any{"protocol": "blackhole", "tag": "block"})
+		changed = true
+	}
+	cfg["outbounds"] = outbounds
 	out, err := json.Marshal(cfg)
 	if err != nil {
 		return raw, false, err

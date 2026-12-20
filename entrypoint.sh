@@ -58,6 +58,22 @@ if [ -n "$ADMIN_USER" ] && [ -n "$ADMIN_PASS" ]; then
 fi
 mkdir -p /tmp/nginx/client_body /tmp/nginx/proxy /tmp/nginx/fastcgi /tmp/nginx/uwsgi /tmp/nginx/scgi
 
+# per-install brand: pick one product name for the decoy site so two installs never look alike
+BRAND_FILE="/etc/monster-panel/brand"
+if [ ! -f "$BRAND_FILE" ]; then
+  _N=$(head -c 4 /dev/urandom | od -An -tu4 | tr -d ' \n')
+  case $(( _N % 6 )) in
+    0) B="Northwind";; 1) B="Bluepeak";; 2) B="Orion Labs";; 3) B="Vertex";; 4) B="Summit";; *) B="Aurora";;
+  esac
+  printf '%s\n' "$B" > "$BRAND_FILE"
+fi
+BRAND=$(cat "$BRAND_FILE")
+for f in /app/decoy/index.html /app/decoy/404.html /app/decoy/50x.html; do
+  [ -f "$f" ] && sed -i "s/Aether Cloud/$BRAND/g; s/Aether/$BRAND/g" "$f"
+done
+# seed the abuse blocklist if the volume shadows the image copy
+[ -f /etc/monster-panel/blocklist.txt ] || cp /app/blocklist.txt /etc/monster-panel/blocklist.txt 2>/dev/null || true
+
 # Render Nginx configuration
 render_nginx() {
   envsubst '${PORT} ${PANEL_SECRET_PATH} ${WS_SECRET_PATH} ${MODE} ${USER_RATE}' \
@@ -79,19 +95,18 @@ nginx
   DAY="$(date -u +%Y-%m-%d)"
   LAST_STATS=0
   while true; do
-    # kill switch: the core writes this file from POST /__monster_kill_<secret>
-    if [ -f /etc/monster-panel/KILLED ] && [ "$MODE" != "killed" ]; then
-      MODE="killed"; render_nginx; nginx -s reload; echo "$(date -u +%FT%TZ) killed" >> /etc/monster-panel/private_logs/alerts.log
-    fi
-    if [ ! -f /etc/monster-panel/KILLED ] && [ "$MODE" = "killed" ]; then
-      MODE="normal"; render_nginx; nginx -s reload
-    fi
     # daily egress accounting from the nginx egress log
     TODAY_BYTES=$(awk -v d="$DAY" 'index($1,d){s+=$2} END{print s+0}' /var/log/monster/egress.log 2>/dev/null || echo 0)
-    NEW="$MODE"
-    if [ "$TODAY_BYTES" -ge "$EGRESS_CRITICAL_LIMIT" ]; then NEW="critical"
-    elif [ "$TODAY_BYTES" -ge "$EGRESS_DAILY_LIMIT" ]; then NEW="daily"
-    elif [ "$MODE" != "daily" ] && [ "$MODE" != "critical" ]; then NEW="normal"; fi
+    # combine the kill switch with the egress caps (killed wins over the caps)
+    if [ -f /etc/monster-panel/KILLED ]; then
+      NEW="killed"
+    elif [ "$TODAY_BYTES" -ge "$EGRESS_CRITICAL_LIMIT" ]; then
+      NEW="critical"
+    elif [ "$TODAY_BYTES" -ge "$EGRESS_DAILY_LIMIT" ]; then
+      NEW="daily"
+    else
+      NEW="normal"
+    fi
     if [ "$NEW" != "$MODE" ]; then
       MODE="$NEW"; render_nginx; nginx -s reload
       echo "$(date -u +%FT%TZ) mode=$NEW bytes=$TODAY_BYTES" >> /etc/monster-panel/private_logs/egress.log
@@ -101,7 +116,9 @@ nginx
     if [ "$NOWDAY" != "$DAY" ]; then DAY="$NOWDAY"; : > /var/log/monster/egress.log; fi
     # log rotation for the private logs
     for f in /var/log/monster/egress.log /var/log/monster/admin_probe.log /var/log/monster/core.log; do
-      [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 10485760 ] && { tail -c 2097152 "$f" > "$f.1"; : > "$f"; }
+      if [ -f "$f" ] && [ "$(wc -c < "$f")" -gt 10485760 ]; then
+        tail -c 2097152 "$f" > "$f.1"; : > "$f"
+      fi
     done
     # monitoring snapshot every 300 s
     NOW=$(date +%s)
