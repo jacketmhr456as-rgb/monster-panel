@@ -36,6 +36,17 @@ http {
     # egress accounting: one line per proxied response, bytes only
     log_format monster_egress '$time_iso8601 $bytes_sent';
 
+    # "pick one telemetry path among several" — used by /api/v1/path so the panel
+    # can hand a client a ready-made random-looking telemetry path
+    split_clients "${request_id}${remote_addr}" $telemetry_pick {
+        17%  '{"path":"/api/v2/telemetry/socket","transport":"ws"}';
+        17%  '{"path":"/api/v2/telemetry/socket-a1b2c3d4","transport":"ws"}';
+        16%  '{"path":"/api/v2/telemetry/stream-b5c6d7e8","transport":"xhttp"}';
+        17%  '{"path":"/api/v2/telemetry/control-f9a0b1c2","transport":"httpupgrade"}';
+        17%  '{"path":"/api/v2/telemetry/socket-e3f4a5b6","transport":"ws"}';
+        16%  '{"path":"/api/v2/telemetry/stream-c7d8e9f0","transport":"xhttp"}';
+    }
+
     client_body_temp_path /tmp/nginx/client_body 1 2;
     proxy_temp_path       /tmp/nginx/proxy 1 2;
     fastcgi_temp_path     /tmp/nginx/fastcgi 1 2;
@@ -106,6 +117,12 @@ http {
         }
 
         # 1b. Small public API surface a website of this kind would plausibly have
+        # /api/v1/path hands out one random-looking telemetry path (panel can use it)
+        location = /api/v1/path {
+            default_type application/json;
+            add_header Cache-Control "no-store" always;
+            return 200 $telemetry_pick;
+        }
         location = /api/v1/status  { default_type application/json; add_header Cache-Control "no-store" always; return 200 '{"status":"ok","version":"1.4.2"}'; }
         location = /api/v1/version { default_type application/json; add_header Cache-Control "no-store" always; return 200 '{"version":"1.4.2"}'; }
 

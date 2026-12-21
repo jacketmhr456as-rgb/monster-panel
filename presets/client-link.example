@@ -1,4 +1,13 @@
-vless://<uuid>@<your-domain>:443?path=%2Fapi%2Fv2%2Ftelemetry%2Fsocket%2F<WS_SECRET_PATH-tail>%3Fed%3D2560&security=tls&alpn=h2&encryption=none&type=ws&fp=chrome&sni=<your-domain>#Monster1
+Pick one telemetry path (GET /api/v1/path returns a ready-made one), then build the link:
 
-XHTTP variant (HTTP/2, no WebSocket upgrade):
-vless://<uuid>@<your-domain>:443?path=%2Fapi%2Fv2%2Ftelemetry%2Fstream-%3Ctail%3E&security=tls&alpn=h2&encryption=none&type=xhttp&fp=chrome&sni=<your-domain>#Monster2
+WS (WebSocket):
+vless://UUID@YOUR-APP.up.railway.app:443?path=%2Fapi%2Fv2%2Ftelemetry%2Fsocket%2Fc1f191da-1b85-4dcd-b38a-708413e8f8d3%3Fed%3D2560&security=tls&alpn=h2&encryption=none&type=ws&fp=chrome&sni=YOUR-APP.up.railway.app#Monster1
+
+XHTTP (HTTP/2):
+vless://UUID@YOUR-APP.up.railway.app:443?path=%2Fapi%2Fv2%2Ftelemetry%2Fstream%2Fc1f191da-1b85-4dcd-b38a-708413e8f8d3&security=tls&alpn=h2&encryption=none&type=xhttp&fp=chrome&sni=YOUR-APP.up.railway.app#Monster2
+
+HTTPUpgrade:
+vless://UUID@YOUR-APP.up.railway.app:443?path=%2Fapi%2Fv2%2Ftelemetry%2Fcontrol%2Fc1f191da-1b85-4dcd-b38a-708413e8f8d3&security=tls&alpn=h2&encryption=none&type=httpupgrade&fp=chrome&sni=YOUR-APP.up.railway.app#Monster3
+
+The gateway accepts ANY random path under /api/v2/telemetry/{socket,stream,control}/,
+so you can use a fresh UUID per client. GET /api/v1/path hands out one for you.
