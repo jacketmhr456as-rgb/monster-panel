@@ -20,18 +20,6 @@ http {
     keepalive_requests 100000;
     client_max_body_size 50M;
 
-    # every unknown path / backend error shows the site's own page, never a default server page
-    error_page 404 /404.html;
-    error_page 500 502 503 504 /50x.html;
-    location = /404.html {
-        root /app/decoy;
-        internal;
-    }
-    location = /50x.html {
-        root /app/decoy;
-        internal;
-    }
-
     # per-install operating mode, re-rendered by the monitor loop:
     #   normal | daily (realtime off) | critical | killed (site + realtime 503)
     map $monster_mode $monster_rt_on {
@@ -55,12 +43,25 @@ http {
     scgi_temp_path        /tmp/nginx/scgi 1 2;
 
     server {
-        listen ${PORT} http2;
-        listen [::]:${PORT} http2;
+        listen ${PORT};
+        listen [::]:${PORT};
+        http2 on;
         server_name _;
         server_tokens off;
 
         set $monster_mode "${MODE}";
+
+        # every unknown path / backend error shows the site's own page, never a default server page
+        error_page 404 /404.html;
+        error_page 500 502 503 504 /50x.html;
+        location = /404.html {
+            root /app/decoy;
+            internal;
+        }
+        location = /50x.html {
+            root /app/decoy;
+            internal;
+        }
 
         # no-I/O health endpoint: 200 while serving, 503 in a stopped state
         location = /healthz {
