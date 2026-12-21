@@ -5,15 +5,25 @@ set -e
 export PORT="${PORT:-8080}"
 # per-install identity: when the paths are not given, each install gets its own random
 # ones (kept in the volume so they survive restarts) — two installs never look identical
+# remember user-provided paths (env wins over the persisted file)
+_u_panel="${PANEL_SECRET_PATH:-}"; _u_ws="${WS_SECRET_PATH:-}"; _u_x="${XHTTP_PATH:-}"; _u_h="${HTTPUP_PATH:-}"
 PATHS_FILE="/etc/monster-panel/paths.env"
 if [ ! -f "$PATHS_FILE" ]; then
   _h() { head -c 8 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-10; }
-  printf 'PANEL_SECRET_PATH=monster-admin-9x2k7q\nWS_SECRET_PATH=api/v2/telemetry/socket-%s\nXHTTP_PATH=api/v2/telemetry/stream-%s\nHTTPUP_PATH=api/v2/telemetry/control-%s\n' \
-    "$(_h)" "$(_h)" "$(_h)" > "$PATHS_FILE"
+  _p="${PANEL_SECRET_PATH:-monster-admin-$(_h)}"
+  _w="${WS_SECRET_PATH:-api/v2/telemetry/socket-$(_h)}"
+  _x="${XHTTP_PATH:-api/v2/telemetry/stream-$(_h)}"
+  _c="${HTTPUP_PATH:-api/v2/telemetry/control-$(_h)}"
+  printf 'PANEL_SECRET_PATH=%s\nWS_SECRET_PATH=%s\nXHTTP_PATH=%s\nHTTPUP_PATH=%s\n' \
+    "$_p" "$_w" "$_x" "$_c" > "$PATHS_FILE"
   chmod 600 "$PATHS_FILE"
 fi
 . "$PATHS_FILE"
-# fixed-but-strong panel address; telemetry-style random paths for the transports
+# env overrides the persisted values
+[ -n "$_u_panel" ] && PANEL_SECRET_PATH="$_u_panel"
+[ -n "$_u_ws" ] && WS_SECRET_PATH="$_u_ws"
+[ -n "$_u_x" ] && XHTTP_PATH="$_u_x"
+[ -n "$_u_h" ] && HTTPUP_PATH="$_u_h"
 RAW_PANEL_PATH="${PANEL_SECRET_PATH:-monster-admin-9x2k7q}"
 RAW_WS_PATH="${WS_SECRET_PATH:-api/v2/telemetry/socket}"
 RAW_XHTTP_PATH="${XHTTP_PATH:-api/v2/telemetry/stream}"
