@@ -43,3 +43,26 @@ See `presets/` for the inbound shape, the client link and the shaping knobs.
 - **Health**: `GET /healthz` is a no-I/O 200 (503 when stopped).
 - **Monitoring**: every 300 s a snapshot (mode, bytes, active connections) goes to a private
   alert log and, if set, to `MONSTER_ALERT_WEBHOOK`.
+
+## Traffic path (exact)
+
+```
+client ──HTTPS/2──▶ Railway edge ──plain HTTP──▶ nginx :$PORT
+                                                  │
+        ┌─────────────────────────────────────────┼──────────────────────────┐
+        ▼                                         ▼                          ▼
+   GET /  → static site                  GET/POST /api/v2/telemetry/*   GET /monster-admin-*
+   (gzip, cache, HSTS/CSP)               → 127.0.0.1:10001 ws           → 127.0.0.1:2053
+   404/500 → site's own pages            → 127.0.0.1:10002 xhttp         (cookie-gated API)
+                                         → 127.0.0.1:10003 httpupgrade
+        └──────────────── private 127.0.0.1 network ────────────────┘
+```
+
+- every realtime leg carries `limit_rate $USER_RATE` and writes one egress line
+  (`$time_iso8601 $bytes_sent`) to the private egress log;
+- the site leg answers with gzip + long-lived cache + security headers;
+- the console leg answers the site's 404 without a session cookie;
+- `/healthz` is a no-I/O 200 (503 when stopped), `stub_status` is internal-only.
+
+All three realtime transports terminate on the single public port and land on private
+localhost ports, so the edge only ever sees one HTTPS website.
