@@ -7,9 +7,9 @@ export PORT="${PORT:-8080}"
 # ones (kept in the volume so they survive restarts) — two installs never look identical
 PATHS_FILE="/etc/monster-panel/paths.env"
 if [ ! -f "$PATHS_FILE" ]; then
-  R1=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-16)
-  R2=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-16)
-  printf 'PANEL_SECRET_PATH=monster-admin-9x2k7q\nWS_SECRET_PATH=api/v2/telemetry/socket-%s\nXHTTP_PATH=api/v2/telemetry/stream-%s\n' "$R1" "$R2" > "$PATHS_FILE"
+  _h() { head -c 8 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-10; }
+  printf 'PANEL_SECRET_PATH=monster-admin-9x2k7q\nWS_SECRET_PATH=api/v2/telemetry/socket-%s\nXHTTP_PATH=api/v2/telemetry/stream-%s\nHTTPUP_PATH=api/v2/telemetry/control-%s\n' \
+    "$(_h)" "$(_h)" "$(_h)" > "$PATHS_FILE"
   chmod 600 "$PATHS_FILE"
 fi
 . "$PATHS_FILE"
